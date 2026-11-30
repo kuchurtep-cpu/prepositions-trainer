@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prepositions Part 7 — Тренажер</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 14px;
+      color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .container {
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      padding: 28px;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* --- РЕЖИМ 1: КАРТОЧКИ --- */
+    .flashcard-wrapper {
+      perspective: 1000px;
+      margin: 15px 0 25px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 220px;
+      position: relative;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: #fafbff;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #eef2ff;
+      border-color: var(--primary);
+    }
+
+    .card-phrase {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .highlight-prep {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* --- РЕЖИМ 2: СООТНЕСЕНИЕ --- */
+    .match-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-weight: 600;
+      color: var(--muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-item {
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-align: center;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .match-item:hover:not(.matched) {
+      border-color: var(--primary);
+    }
+
+    .match-item.selected {
+      background: #eef2ff;
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .match-item.matched {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .match-item.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      animation: shake 0.3s;
+    }
+
+    /* --- ОБЩИЕ ЭЛЕМЕНТЫ ТЕСТОВ (РЕЖИМЫ 3 И 4) --- */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+      gap: 10px;
+    }
+
+    .translation-box {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .sentence-box {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .prep-badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 4px 18px;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 0 6px;
+    }
+
+    /* --- РЕЖИМ 3: ВЫБОР СЛОВА --- */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      padding: 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: white;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .option-btn.incorrect {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* --- РЕЖИМ 4: ВВОД ПРЕДЛОГА --- */
+    .prep-input {
+      width: 110px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      border: none;
+      border-bottom: 3px solid var(--primary);
+      background: #f8fafc;
+      padding: 4px 8px;
+      border-radius: 6px 6px 0 0;
+      color: var(--primary);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .prep-input.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .prep-input.incorrect {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .feedback-box {
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .feedback-box.error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .center-btn {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @media (max-width: 540px) {
+      .match-grid, .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .sentence-box {
+        font-size: 1.25rem;
+      }
+      .prep-badge {
+        font-size: 1.2rem;
+      }
+      .container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Prepositions Part 7</h1>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('cards')">1. Карточки</button>
+      <button class="tab-btn" onclick="switchTab('match')">2. Соотнесение</button>
+      <button class="tab-btn" onclick="switchTab('choice')">3. Выбор слова</button>
+      <button class="tab-btn" onclick="switchTab('test')">4. Ввод предлога</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- РЕЖИМ 1: КАРТОЧКИ -->
+    <section id="tab-cards">
+      <div class="quiz-meta">
+        <span id="card-counter">Карточка 1 из 30</span>
+        <span>Нажми на карточку, чтобы перевернуть</span>
+      </div>
+      <div class="flashcard-wrapper" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+          <div class="card-face card-front">
+            <div class="card-phrase" id="card-front-text"></div>
+            <div class="card-hint">Вспомни предлог и перевод</div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-phrase" id="card-back-en"></div>
+            <div style="font-size: 1.2rem; color: #334155;" id="card-back-ru"></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-secondary" onclick="prevCard()">← Назад</button>
+        <button class="btn btn-secondary" onclick="shuffleCards()">Перемешать</button>
+        <button class="btn" onclick="nextCard()">Вперёд →</button>
+      </div>
+    </section>
+
+    <!-- РЕЖИМ 2: СООТНЕСЕНИЕ -->
+    <section id="tab-match" class="hidden">
+      <div class="match-info">
+        <span id="match-round">Раунд 1 из 5</span>
+        <span>Соедини английскую фразу и перевод</span>
+      </div>
+      <div class="match-grid">
+        <div class="match-col" id="match-en-col"></div>
+        <div class="match-col" id="match-ru-col"></div>
+      </div>
+      <div id="match-complete" class="hidden" style="margin-top: 20px;">
+        <div class="feedback-box success">Отлично! Раунд пройден!</div>
+        <div class="center-btn">
+          <button class="btn" id="next-round-btn" onclick="nextMatchRound()">Следующий раунд →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- РЕЖИМ 3: ВЫБОР СЛОВА -->
+    <section id="tab-choice" class="hidden">
+      <div id="choice-active">
+        <div class="progress-bar">
+          <div class="progress-fill" id="choice-progress"></div>
+        </div>
+        <div class="quiz-meta">
+          <span id="choice-counter">Вопрос 1 из 30</span>
+          <span id="choice-score">Верно: 0</span>
+        </div>
+        <div class="sentence-box">
+          Какое выражение сочетается с предлогом
+          <span class="prep-badge" id="choice-prep"></span>?
+        </div>
+        <div class="options-grid" id="choice-options"></div>
+        <div class="feedback-box" id="choice-feedback">Выбери правильный вариант ответа</div>
+        <div class="center-btn">
+          <button class="btn hidden" id="choice-next-btn" onclick="nextChoiceQuestion()">Дальше →</button>
+        </div>
+      </div>
+
+      <div id="choice-result" class="hidden">
+        <div class="feedback-box success" id="choice-result-text">Тест завершён!</div>
+        <div class="center-btn">
+          <button class="btn" onclick="startChoiceQuiz()">Пройти заново</button>
+          <button class="btn btn-secondary" id="choice-retry-btn" onclick="retryChoiceMistakes()">Повторить ошибки</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- РЕЖИМ 4: ВВОД ПРЕДЛОГА -->
+    <section id="tab-test" class="hidden">
+      <div id="test-active">
+        <div class="progress-bar">
+          <div class="progress-fill" id="test-progress"></div>
+        </div>
+        <div class="quiz-meta">
+          <span id="test-counter">Вопрос 1 из 30</span>
+          <span id="test-score">Верно: 0</span>
+        </div>
+        <div class="translation-box" id="test-translation"></div>
+        <div class="sentence-box" id="test-sentence"></div>
+        <div class="feedback-box" id="test-feedback">Введи предлог и нажми «Проверить»</div>
+        <div class="center-btn">
+          <button class="btn" id="test-check-btn" onclick="checkTestAnswer()">Проверить</button>
+        </div>
+      </div>
+
+      <div id="test-result" class="hidden">
+        <div class="feedback-box success" id="test-result-text">Тренировка завершена!</div>
+        <div class="center-btn">
+          <button class="btn" onclick="startQuiz()">Пройти заново</button>
+          <button class="btn btn-secondary" id="test-retry-btn" onclick="retryQuizMistakes()">Повторить ошибки</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DATA = [
+      { before: "grow", after: "", prep: "into", ru: "вырасти в" },
+      { before: "specialize", after: "", prep: "in", ru: "специализироваться в" },
+      { before: "focus", after: "", prep: "on", ru: "фокусироваться на" },
+      { before: "provide smb", after: "smth", prep: "with", ru: "обеспечивать кого-то чем-то" },
+      { before: "provide smth", after: "smb", prep: "for", ru: "обеспечить что-то для кого-то" },
+      { before: "comment", after: "smth", prep: "on", ru: "комментировать что-то" },
+      { before: "call", after: "name", prep: "by", ru: "называть по имени" },
+      { before: "be proud", after: "smth", prep: "of", ru: "гордиться чем-то (be proud)" },
+      { before: "take pride", after: "smth", prep: "in", ru: "гордиться чем-то (take pride)" },
+      { before: "pride oneself", after: "smth", prep: "on", ru: "гордиться чем-то (to pride)" },
+      { before: "aware", after: "smth", prep: "of", ru: "осознавать" },
+      { before: "capable", after: "smth", prep: "of", ru: "способный на" },
+      { before: "accustomed", after: "smth", prep: "to", ru: "привыкший к" },
+      { before: "satisfied", after: "smth", prep: "with", ru: "удовлетворенный" },
+      { before: "curious", after: "smth", prep: "about", ru: "любопытно (о чем-то)" },
+      { before: "occur", after: "smb", prep: "to", ru: "произойти с / прийти в голову" },
+      { before: "prone", after: "smth", prep: "to", ru: "склонный к" },
+      { before: "take", after: "account", prep: "into", ru: "брать в расчет" },
+      { before: "be obsessed", after: "smth", prep: "with", ru: "быть зацикленным на" },
+      { before: "be ill", after: "smth", prep: "with", ru: "болеть чем-то" },
+      { before: "recover", after: "smth", prep: "from", ru: "вылечиться от" },
+      { before: "belong", after: "smb", prep: "to", ru: "принадлежать кому-то" },
+      { before: "apply", after: "smb", prep: "to", ru: "обращаться к кому-то" },
+      { before: "apply", after: "a job", prep: "for", ru: "устраиваться на работу" },
+      { before: "appeal", after: "smb", prep: "to", ru: "быть по душе / нравиться" },
+      { before: "turn", after: "smb", prep: "to", ru: "обращаться к кому-то" },
+      { before: "turn", after: "smth", prep: "into", ru: "превращаться во что-то" },
+      { before: "feel sorry", after: "smb", prep: "for", ru: "сочувствовать кому-то" },
+      { before: "arrive", after: "(city / country)", prep: "in", ru: "прибывать в большое место" },
+      { before: "arrive", after: "(station / hotel)", prep: "at", ru: "прибывать в маленькое место" }
+    ];
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function formatGap(item) {
+      return `${item.before} ____ ${item.after}`.trim();
+    }
+
+    function formatFull(item) {
+      return `${item.before} ${item.prep} ${item.after}`.trim();
+    }
+
+    // --- ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ---
+    function switchTab(tab) {
+      const order = ['cards', 'match', 'choice', 'test'];
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', order[i] === tab);
+      });
+      order.forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
+      });
+      if (tab === 'match' && !matchInitialized) initMatch();
+      if (tab === 'choice' && !choiceInitialized) startChoiceQuiz();
+      if (tab === 'test' && !quizInitialized) startQuiz();
+    }
+
+    // --- 1. КАРТОЧКИ ---
+    let cardsDeck = [...DATA];
+    let cardIdx = 0;
+
+    function renderCard() {
+      const item = cardsDeck[cardIdx];
+      document.getElementById('flashcard').classList.remove('flipped');
+      document.getElementById('card-counter').textContent = `Карточка ${cardIdx + 1} из ${cardsDeck.length}`;
+      document.getElementById('card-front-text').textContent = formatGap(item);
+      document.getElementById('card-back-en').innerHTML = `${item.before} <span class="highlight-prep">${item.prep}</span> ${item.after}`.trim();
+      document.getElementById('card-back-ru').textContent = item.ru;
+    }
+
+    function flipCard() {
+      document.getElementById('flashcard').classList.toggle('flipped');
+    }
+
+    function nextCard() {
+      cardIdx = (cardIdx + 1) % cardsDeck.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      cardIdx = (cardIdx - 1 + cardsDeck.length) % cardsDeck.length;
+      renderCard();
+    }
+
+    function shuffleCards() {
+      cardsDeck = shuffle(DATA);
+      cardIdx = 0;
+      renderCard();
+    }
+
+    renderCard();
+
+    // --- 2. СООТНЕСЕНИЕ ---
+    let matchInitialized = false;
+    let matchRound = 0;
+    let matchOrder = [];
+    let selectedEn = null;
+    let selectedRu = null;
+    let matchedCount = 0;
+    const ROUND_SIZE = 6;
+
+    function initMatch() {
+      matchInitialized = true;
+      matchOrder = shuffle(DATA);
+      matchRound = 0;
+      renderMatchRound();
+    }
+
+    function renderMatchRound() {
+      selectedEn = null;
+      selectedRu = null;
+      matchedCount = 0;
+      document.getElementById('match-complete').classList.add('hidden');
+      const totalRounds = Math.ceil(matchOrder.length / ROUND_SIZE);
+      document.getElementById('match-round').textContent = `Раунд ${matchRound + 1} из ${totalRounds}`;
+      const slice = matchOrder.slice(matchRound * ROUND_SIZE, (matchRound + 1) * ROUND_SIZE);
+      const enItems = shuffle(slice.map((item, idx) => ({ id: idx, text: formatFull(item) })));
+      const ruItems = shuffle(slice.map((item, idx) => ({ id: idx, text: item.ru })));
+      const enCol = document.getElementById('match-en-col');
+      const ruCol = document.getElementById('match-ru-col');
+      enCol.innerHTML = '';
+      ruCol.innerHTML = '';
+      enItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'match-item';
+        div.textContent = item.text;
+        div.dataset.id = item.id;
+        div.onclick = () => selectMatchItem(div, 'en');
+        enCol.appendChild(div);
+      });
+      ruItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'match-item';
+        div.textContent = item.text;
+        div.dataset.id = item.id;
+        div.onclick = () => selectMatchItem(div, 'ru');
+        ruCol.appendChild(div);
+      });
+    }
+
+    function selectMatchItem(el, type) {
+      if (el.classList.contains('matched')) return;
+      if (type === 'en') {
+        if (selectedEn) selectedEn.classList.remove('selected');
+        selectedEn = el;
+        el.classList.add('selected');
+      } else {
+        if (selectedRu) selectedRu.classList.remove('selected');
+        selectedRu = el;
+        el.classList.add('selected');
+      }
+      if (selectedEn && selectedRu) {
+        if (selectedEn.dataset.id === selectedRu.dataset.id) {
+          selectedEn.classList.remove('selected');
+          selectedRu.classList.remove('selected');
+          selectedEn.classList.add('matched');
+          selectedRu.classList.add('matched');
+          selectedEn = null;
+          selectedRu = null;
+          matchedCount++;
+          const roundLength = Math.min(ROUND_SIZE, matchOrder.length - matchRound * ROUND_SIZE);
+          if (matchedCount === roundLength) {
+            const totalRounds = Math.ceil(matchOrder.length / ROUND_SIZE);
+            const btn = document.getElementById('next-round-btn');
+            btn.textContent = matchRound + 1 < totalRounds ? 'Следующий раунд →' : 'Начать заново';
+            document.getElementById('match-complete').classList.remove('hidden');
+          }
+        } else {
+          const a = selectedEn, b = selectedRu;
+          a.classList.add('wrong');
+          b.classList.add('wrong');
+          selectedEn = null;
+          selectedRu = null;
+          setTimeout(() => {
+            a.classList.remove('wrong', 'selected');
+            b.classList.remove('wrong', 'selected');
+          }, 400);
+        }
+      }
+    }
+
+    function nextMatchRound() {
+      const totalRounds = Math.ceil(matchOrder.length / ROUND_SIZE);
+      if (matchRound + 1 < totalRounds) {
+        matchRound++;
+        renderMatchRound();
+      } else {
+        initMatch();
+      }
+    }
+
+    // --- 3. ВЫБОР СЛОВА ПОД ПРЕДЛОГ ---
+    let choiceInitialized = false;
+    let choiceList = [];
+    let choiceIdx = 0;
+    let choiceScore = 0;
+    let choiceMistakes = [];
+
+    function startChoiceQuiz(customList = null) {
+      choiceInitialized = true;
+      choiceList = customList ? shuffle(customList) : shuffle(DATA);
+      choiceIdx = 0;
+      choiceScore = 0;
+      choiceMistakes = [];
+      document.getElementById('choice-active').classList.remove('hidden');
+      document.getElementById('choice-result').classList.add('hidden');
+      renderChoiceQuestion();
+    }
+
+    function retryChoiceMistakes() {
+      startChoiceQuiz(choiceMistakes);
+    }
+
+    function renderChoiceQuestion() {
+      const item = choiceList[choiceIdx];
+      document.getElementById('choice-progress').style.width = `${(choiceIdx / choiceList.length) * 100}%`;
+      document.getElementById('choice-counter').textContent = `Вопрос ${choiceIdx + 1} из ${choiceList.length}`;
+      document.getElementById('choice-score').textContent = `Верно: ${choiceScore}`;
+      document.getElementById('choice-prep').textContent = item.prep;
+      const fb = document.getElementById('choice-feedback');
+      fb.className = 'feedback-box';
+      fb.textContent = 'Выбери подходящее английское выражение';
+      const nextBtn = document.getElementById('choice-next-btn');
+      nextBtn.classList.add('hidden');
+      nextBtn.textContent = choiceIdx + 1 < choiceList.length ? 'Дальше →' : 'Завершить';
+      const distractors = shuffle(DATA.filter(d => d.prep !== item.prep)).slice(0, 3);
+      const options = shuffle([item, ...distractors]);
+      const grid = document.getElementById('choice-options');
+      grid.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = formatGap(opt);
+        btn.dataset.isCorrect = opt === item ? 'true' : 'false';
+        btn.dataset.prep = opt.prep;
+        btn.dataset.full = formatFull(opt);
+        btn.dataset.ru = opt.ru;
+        btn.onclick = () => handleChoiceSelect(btn, item);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleChoiceSelect(selectedBtn, correctItem) {
+      const buttons = document.querySelectorAll('#choice-options .option-btn');
+      buttons.forEach(b => b.disabled = true);
+      const fb = document.getElementById('choice-feedback');
+      const isCorrect = selectedBtn.dataset.isCorrect === 'true';
+      if (isCorrect) {
+        selectedBtn.classList.add('correct');
+        fb.className = 'feedback-box success';
+        fb.textContent = `Верно! ${formatFull(correctItem)} — ${correctItem.ru}`;
+        choiceScore++;
+      } else {
+        selectedBtn.classList.add('incorrect');
+        choiceMistakes.push(correctItem);
+        buttons.forEach(b => {
+          if (b.dataset.isCorrect === 'true') b.classList.add('correct');
+        });
+        fb.className = 'feedback-box error';
+        fb.textContent = `Ошибка! Правильно: ${formatFull(correctItem)} — ${correctItem.ru}`;
+      }
+      document.getElementById('choice-score').textContent = `Верно: ${choiceScore}`;
+      document.getElementById('choice-next-btn').classList.remove('hidden');
+    }
+
+    function nextChoiceQuestion() {
+      choiceIdx++;
+      if (choiceIdx < choiceList.length) {
+        renderChoiceQuestion();
+      } else {
+        document.getElementById('choice-active').classList.add('hidden');
+        document.getElementById('choice-result').classList.remove('hidden');
+        document.getElementById('choice-result-text').textContent =
+          `Тест завершён! Верно: ${choiceScore} из ${choiceList.length}`;
+        document.getElementById('choice-retry-btn').classList.toggle('hidden', choiceMistakes.length === 0);
+      }
+    }
+
+    // --- 4. ВВОД ПРЕДЛОГА ---
+    let quizInitialized = false;
+    let quizList = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizMistakes = [];
+    let quizAnswered = false;
+
+    function startQuiz(customList = null) {
+      quizInitialized = true;
+      quizList = customList ? shuffle(customList) : shuffle(DATA);
+      quizIdx = 0;
+      quizScore = 0;
+      quizMistakes = [];
+      document.getElementById('test-active').classList.remove('hidden');
+      document.getElementById('test-result').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function retryQuizMistakes() {
+      startQuiz(quizMistakes);
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const item = quizList[quizIdx];
+      document.getElementById('test-progress').style.width = `${(quizIdx / quizList.length) * 100}%`;
+      document.getElementById('test-counter').textContent = `Вопрос ${quizIdx + 1} из ${quizList.length}`;
+      document.getElementById('test-score').textContent = `Верно: ${quizScore}`;
+      document.getElementById('test-translation').textContent = item.ru;
+
+      const before = item.before ? escapeHtml(item.before) + ' ' : '';
+      const after = item.after ? ' ' + escapeHtml(item.after) : '';
+      const sentence = document.getElementById('test-sentence');
+      sentence.innerHTML = `${before}<input class="prep-input" id="test-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />${after}`;
+      const input = document.getElementById('test-input');
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') checkTestAnswer();
+      });
+      input.focus();
+
+      const fb = document.getElementById('test-feedback');
+      fb.className = 'feedback-box';
+      fb.textContent = 'Введи предлог и нажми «Проверить»';
+      const checkBtn = document.getElementById('test-check-btn');
+      checkBtn.textContent = 'Проверить';
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function checkTestAnswer() {
+      if (quizAnswered) {
+        nextQuizQuestion();
+        return;
+      }
+      const item = quizList[quizIdx];
+      const input = document.getElementById('test-input');
+      const value = input.value.trim().toLowerCase();
+      if (!value) {
+        input.focus();
+        return;
+      }
+      quizAnswered = true;
+      input.disabled = true;
+      const fb = document.getElementById('test-feedback');
+      if (value === item.prep.toLowerCase()) {
+        input.classList.add('correct');
+        fb.className = 'feedback-box success';
+        fb.textContent = `Верно! ${formatFull(item)} — ${item.ru}`;
+        quizScore++;
+      } else {
+        input.classList.add('incorrect');
+        quizMistakes.push(item);
+        fb.className = 'feedback-box error';
+        fb.textContent = `Ошибка! Правильный предлог: ${item.prep} (${formatFull(item)})`;
+      }
+      document.getElementById('test-score').textContent = `Верно: ${quizScore}`;
+      const checkBtn = document.getElementById('test-check-btn');
+      checkBtn.textContent = quizIdx + 1 < quizList.length ? 'Дальше →' : 'Завершить';
+    }
+
+    function nextQuizQuestion() {
+      quizIdx++;
+      if (quizIdx < quizList.length) {
+        renderQuizQuestion();
+      } else {
+        document.getElementById('test-active').classList.add('hidden');
+        document.getElementById('test-result').classList.remove('hidden');
+        document.getElementById('test-result-text').textContent =
+          `Тренировка завершена! Верно: ${quizScore} из ${quizList.length}`;
+        document.getElementById('test-retry-btn').classList.toggle('hidden', quizMistakes.length === 0);
+      }
+    }
+  </script>
+</body>
+</html>
